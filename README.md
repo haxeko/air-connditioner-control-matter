@@ -4,7 +4,7 @@ Firmware ESP-IDF thuần (không Arduino, không ESPHome, không Home Assistant/
 ESP32-S3 N16R8:
 
 - xuất hiện trong Google Home, Apple Home, SmartThings, Alexa, Aqara Home, Home Assistant… dưới dạng
-  **máy lạnh / Matter Thermostat** tên **`May lanh IR v1.7.0`** (Tắt/Làm lạnh, Sưởi/Khô/Quạt khi profile máy
+  **máy lạnh / Matter Thermostat** tên **`May lanh IR v1.8.1`** (Tắt/Làm lạnh, Sưởi/Khô/Quạt khi profile máy
   lạnh có các chế độ đó; tốc độ quạt và đảo gió qua cluster Fan Control);
 - tự tạo **fabric riêng (Fabric B)** để ghép cảm biến nhiệt độ Matter đã có trong nhà bằng Multi-Admin,
   rồi **subscribe** trực tiếp nhiệt độ của cảm biến (kể cả cảm biến Thread qua Border Router sẵn có);
@@ -24,8 +24,17 @@ ESP32-S3 N16R8:
 - **tự phục hồi và tự báo lỗi**: treo thì watchdog khởi động lại; lỗi nghiêm trọng để lại báo cáo (tác vụ, vị trí)
   đọc được trên trang Chẩn đoán;
 - lưu mọi cấu hình vào flash: mất điện không phải thiết lập lại;
-- mọi tên thiết bị phát ra đều có **hậu tố phiên bản firmware** (`v1.7.0`): tên Matter, tên Bluetooth
-  `AC-XXXX-v1.7.0`, Wi-Fi cấu hình `AC-Matter-XXXX-v1.7.0` – nhìn tên là biết thiết bị đang chạy bản nào.
+- mọi tên thiết bị phát ra đều có **hậu tố phiên bản firmware** (`v1.8.1`): tên Matter, tên Bluetooth
+  `AC-XXXX-v1.8.1`, Wi-Fi cấu hình `AC-Matter-XXXX-v1.8.1` – nhìn tên là biết thiết bị đang chạy bản nào.
+
+### Có gì mới trong v1.8.1
+
+- Ứng dụng nhà hiện **Nhà sản xuất `Haxeko`**, **Model `AC IR Matter S3`**, **Số sê-ri = địa chỉ MAC** của ESP32
+  (12 ký tự HEX) và **Firmware `1.8.1`**. Tên thiết bị vẫn là `May lanh IR v1.8.1` (đổi được trong ứng dụng).
+- Phiên bản đánh theo thứ tự build: `MAJOR.MINOR.BUILD`, số build tăng 1 mỗi lần build (`tools/build.py`, nguồn duy
+  nhất là `version.json`); Matter SoftwareVersion = số build.
+- File firmware đặt tên theo model và phiên bản: `ACIRMatterS3_v1.8.1.bin`, `…_factory.bin`, `.ota`, …
+  ([firmware/README.md](firmware/README.md)).
 
 ### Có gì mới trong v1.7.0
 
@@ -413,8 +422,9 @@ idf.py build
 Lần build đầu, component manager tải `esp_matter 1.6.1` và các phụ thuộc đúng như `dependencies.lock`
 (cần Internet; các lần sau không cần). Build toàn bộ connectedhomeip mất khá lâu (10–30 phút).
 
-Đóng gói file `.bin` dựng sẵn (tên có hậu tố phiên bản: `ac_matter_ir_v1.7.0_app_0x40000.bin` để nâng cấp/tải
-lên web, `…_full_0x0.bin` cho bo trắng, `…_bootloader_0x0.bin`) vào `firmware/`: `python tools/package_firmware.py`.
+Build bản phát hành có đánh số: `python tools/build.py` (tăng số build trong `version.json`, build, đóng gói vào
+`firmware/`: `ACIRMatterS3_v1.8.1.bin` để nâng cấp/tải lên web, `…_factory.bin` cho bo trắng, `.ota`, `…_bootloader.bin`,
+`…_partitions.bin`, `…_symbols.txt.gz`). `idf.py build` để thử thì giữ nguyên số build.
 
 Nâng cấp thư mục đã build bản cũ (v1.0.0 không có Bluetooth; trước v1.6.0 bootloader chưa bật rollback): xóa
 `sdkconfig` để áp dụng `sdkconfig.defaults` mới, rồi build lại (`idf.py set-target esp32s3` cũng tạo lại
@@ -464,7 +474,7 @@ Playwright): `node test/web/ui_test.js http://127.0.0.1:8080/`.
 
 ### Bước 1 – Wi-Fi cấu hình và mật khẩu
 
-Mỗi thiết bị phát Wi-Fi cấu hình có SSID riêng `AC-Matter-XXXX-v1.7.0` (4 ký tự cuối MAC + phiên bản
+Mỗi thiết bị phát Wi-Fi cấu hình có SSID riêng `AC-Matter-XXXX-v1.8.1` (4 ký tự cuối MAC + phiên bản
 firmware). Mật khẩu mặc định
 (cố định, đặt bằng `CONFIG_APP_AP_PASSWORD` trong `sdkconfig.defaults`) là:
 
@@ -489,7 +499,7 @@ dùng và mã ghép Matter (kèm QR vẽ bằng ký tự). Các lệnh khác: `s
 
 1. Lần đầu (chưa có Wi-Fi) thiết bị tự phát Wi-Fi cấu hình. Các lần sau: **nhấn BOOT 3 lần nhanh** (trong
    1,5 s). 1–2 lần nhấn không làm gì; nhấn khi đang mở chỉ gia hạn thời gian.
-2. Điện thoại kết nối `AC-Matter-XXXX-v1.7.0`. Nếu điện thoại báo “không có Internet”, chọn **giữ kết nối**.
+2. Điện thoại kết nối `AC-Matter-XXXX-v1.8.1`. Nếu điện thoại báo “không có Internet”, chọn **giữ kết nối**.
 3. Mở `http://192.168.4.1` → tab **Wi-Fi** → *Quét mạng* → chọn mạng 2,4 GHz → nhập mật khẩu → **Lưu**.
 4. Chờ “Đã kết nối mạng mới”. Nếu sai mật khẩu, sau 40 s thiết bị tự quay lại mạng cũ (nếu có).
 
@@ -502,15 +512,15 @@ biến không bị gián đoạn.
    để in tem dán lên thiết bị), hoặc lệnh `secrets` trên cổng serial. Mã là cố định cho từng thiết bị (tạo
    ngẫu nhiên ở lần khởi động đầu, lưu NVS).
 2. Bật **chế độ ghép**: **nhấn nút BOOT 2 lần** (trong 1,5 s) → LED **nháy xanh dương** trong suốt thời gian
-   cho phép ghép (15 phút). Trong thời gian này ESP **phát Bluetooth** (tên `AC-XXXX-v1.7.0`) và, nếu đã vào
-   Wi-Fi nhà, quảng bá DNS-SD `_matterc._udp` (tên `May lanh IR v1.7.0`). ESP chưa có Wi-Fi vẫn ghép được qua
+   cho phép ghép (15 phút). Trong thời gian này ESP **phát Bluetooth** (tên `AC-XXXX-v1.8.1`) và, nếu đã vào
+   Wi-Fi nhà, quảng bá DNS-SD `_matterc._udp` (tên `May lanh IR v1.8.1`). ESP chưa có Wi-Fi vẫn ghép được qua
    Bluetooth. Khi thiết bị chưa thuộc hệ sinh thái nào, chế độ ghép tự bật 15 phút sau mỗi lần khởi động. Cũng
    có thể bật bằng nút *Mở cửa sổ ghép* trên web hoặc lệnh `pairing`.
 3. Trên điện thoại: **bật Bluetooth**, kết nối **Wi-Fi nhà 2,4 GHz** (ESP32 không dùng được 5 GHz; **không**
    kết nối Wi-Fi cấu hình `AC-Matter-…` khi ghép), đứng gần thiết bị. Trong Google Home / Apple Home /
    SmartThings / Alexa / Home Assistant: *Thêm thiết bị → Matter*, quét QR hoặc nhập mã số. Ứng dụng gửi
    Wi-Fi nhà qua Bluetooth, ESP vào mạng và ứng dụng hoàn tất qua Wi-Fi. Ghép xong, LED sáng xanh lá 2 s rồi
-   tắt; thiết bị hiện tên `May lanh IR v1.7.0` (đổi tên trong ứng dụng thì tên mới được giữ).
+   tắt; thiết bị hiện tên `May lanh IR v1.8.1` (đổi tên trong ứng dụng thì tên mới được giữ).
 4. Firmware dùng **chứng thư thiết bị thử nghiệm của SDK** (VID 0xFFF1): ứng dụng sẽ cảnh báo “thiết bị
    chưa được chứng nhận” – chọn vẫn thêm. Một số ứng dụng cần bật chế độ nhà phát triển/thiết bị thử nghiệm.
 5. Muốn thêm vào hệ sinh thái thứ hai: dùng chức năng chia sẻ (Multi-Admin) của hệ sinh thái thứ nhất, hoặc
@@ -598,7 +608,7 @@ học IR, thử Wi-Fi mới hoặc đang cập nhật firmware).
    profile IR và cài đặt đều được giữ.
 4. Firmware mới chạy thử 60 giây. Nếu thiết bị khởi động lại trong thời gian đó (firmware lỗi), nó tự quay về
    bản cũ. Tính năng quay về cần bootloader từ v1.5.0: bo nạp lần đầu bằng bản cũ hơn vẫn cập nhật qua web được
-   nhưng không tự quay về, cho tới khi nạp file `ac_matter_ir_v1.7.0_bootloader_0x0.bin` qua UART một lần (không
+   nhưng không tự quay về, cho tới khi nạp file `ACIRMatterS3_v1.8.1_bootloader.bin` qua UART một lần (không
    mất dữ liệu, lệnh trong [`firmware/README.md`](firmware/README.md)).
 
 ### Rời khỏi ứng dụng nhà, đặt lại gốc
@@ -829,7 +839,7 @@ Theo dõi remote gốc (từ v1.4.0):
 
 ### 9.1 Đã build
 
-- Toàn bộ firmware v1.7.0 build sạch cho `esp32s3` với IDF v6.0.2 + esp_matter 1.6.1 + IRremoteESP8266
+- Toàn bộ firmware v1.8.1 build sạch cho `esp32s3` với IDF v6.0.2 + esp_matter 1.6.1 + IRremoteESP8266
   2.9.0 (cờ cảnh báo mặc định của IDF, cảnh báo bị coi là lỗi với mã của dự án), có Bluetooth (NimBLE +
   CHIPoBLE): ảnh 2,11 MB (khe OTA 4 MB, còn trống 50 %), DIRAM tĩnh 47,6 %, bootloader 22,6 KB (bật app rollback);
   watchdog có panic, core dump và bảng tác vụ thêm khoảng 20 KB flash và 5 KB RAM so với v1.5.0. Thư viện IR dùng tối đa khoảng
@@ -891,16 +901,16 @@ bị tắt – khi đó không còn đường IPv6 tới mạng Thread.
 
 Mở `idf.py monitor` trong suốt quá trình; lệnh `status` in nhanh trạng thái.
 
-1. **Khởi động hai vai trò** – log có `App "ac_matter_ir" version: 1.7.0`, `room AC/thermostat endpoint 1 … fan control: N speed(s)`,
-   `device name: May lanh IR v1.7.0 (vendor DIY), firmware 1.7.0, BLE commissioning on`,
-   `BLE name: AC-XXXX-v1.7.0` và `commissioner ready: fabric index …, fabric 0x…, node 0x… (created)`; lần
+1. **Khởi động hai vai trò** – log có `App "ac_matter_ir" version: 1.8.1`, `room AC/thermostat endpoint 1 … fan control: N speed(s)`,
+   `device: May lanh IR v1.8.1, vendor Haxeko, model AC IR Matter S3, serial <MAC>, hardware 1.2, firmware 1.8.1 (SoftwareVersion 1), …`,
+   `BLE name: AC-XXXX-v1.8.1` và `commissioner ready: fabric index …, fabric 0x…, node 0x… (created)`; lần
    khởi động sau là `(restored)` với cùng fabric ID (không tạo fabric mới).
 1b. **Tìm thấy qua Bluetooth** – nhấn BOOT 2 lần; ứng dụng nRF Connect (hoặc ứng dụng nhà) thấy thiết bị
-   `AC-XXXX-v1.7.0` với dịch vụ `0xFFF6`. Thêm vào ứng dụng nhà bằng QR khi ESP **chưa** có Wi-Fi: ứng dụng
+   `AC-XXXX-v1.8.1` với dịch vụ `0xFFF6`. Thêm vào ứng dụng nhà bằng QR khi ESP **chưa** có Wi-Fi: ứng dụng
    gửi Wi-Fi, log `Disconnecting WiFi station interface`/`IP_EVENT_STA_GOT_IP` rồi `added to a home ecosystem`.
 2. **BOOT** – nhấn 1 lần: không có gì. Nhấn 2 lần: sau ~1,5 s log `BOOT x2: Matter pairing mode`,
    `pairing mode: commissioning window opened` và `CHIPoBLE advertising started`, LED nháy xanh dương; hết 15
-   phút hoặc ghép xong thì LED tắt. Nhấn 3 lần trong 1,5 s: log `portal open: SSID AC-Matter-XXXX-v1.7.0`,
+   phút hoặc ghép xong thì LED tắt. Nhấn 3 lần trong 1,5 s: log `portal open: SSID AC-Matter-XXXX-v1.8.1`,
    LED xanh lá. Nhấn 3 lần lần nữa:
    `portal already open: lifetime extended`. Giữ nút dưới 10 giây: không có gì xảy ra.
 3. **Ghép cảm biến** – theo bước 5; trang Cảm biến hiển thị endpoint và giá trị đọc thử; sau khi Lưu, trạng
@@ -1000,14 +1010,18 @@ Mở `idf.py monitor` trong suốt quá trình; lệnh `status` in nhanh trạng
 | IR | `APP_IR_CARRIER_HZ` (38000), `APP_IR_CARRIER_DUTY_PERCENT` (33), `APP_IR_RX_IDLE_US` (12000), `APP_IR_RX_GLITCH_NS` (2500), `APP_IR_LEARN_END_GAP_MS` (400), `APP_IR_LEARN_TIMEOUT_S` (20), `APP_IR_MAX_LEVELS` (2048), `APP_IR_MAX_SEGMENTS` (16), `APP_IR_TX_MIN_GAP_MS` (600), `APP_IR_TX_DUPLICATE_WINDOW_MS` (1500) |
 | Nút BOOT | `APP_BUTTON_DEBOUNCE_MS` (40, 30–50), `APP_BUTTON_PAIRING_PRESS_COUNT` (2, chế độ ghép), `APP_BUTTON_PRESS_COUNT` (3, cấu hình), `APP_BUTTON_WINDOW_MS` (1500), `APP_BUTTON_MAX_PRESS_MS` (700), `APP_BUTTON_HOLD_UNLINK_S` (10, giữ rồi thả = rời ứng dụng nhà), `APP_BUTTON_HOLD_RESET_S` (20, đặt lại gốc; phải hơn mốc trước ít nhất 5 s) |
 | Cổng cấu hình | `APP_AP_SSID_PREFIX` ("AC-Matter-"), `APP_AP_PASSWORD` ("69696969"; rỗng = ngẫu nhiên từng thiết bị), `APP_AP_TIMEOUT_MIN` (10), `APP_AP_CHANNEL` (6), `APP_AP_MAX_CONN` (2), `APP_WIFI_CONNECT_TIMEOUT_S` (40) |
-| Matter | `APP_COMMISSIONER_UDP_PORT` (5542), `APP_COMMISSIONING_WINDOW_S` (900), `APP_SENSOR_MIN_INTERVAL_S` (30), `APP_SENSOR_MAX_INTERVAL_S` (600), `APP_SENSOR_RETRY_MIN_S` (5), `APP_SENSOR_RETRY_MAX_S` (300), `APP_DEVICE_NAME` ("May lanh IR", luôn thêm " v<phiên bản>", tổng ≤ 32 byte – kiểm tra lúc build), `APP_VENDOR_NAME` ("DIY") |
+| Matter | `APP_COMMISSIONER_UDP_PORT` (5542), `APP_COMMISSIONING_WINDOW_S` (900), `APP_SENSOR_MIN_INTERVAL_S` (30), `APP_SENSOR_MAX_INTERVAL_S` (600), `APP_SENSOR_RETRY_MIN_S` (5), `APP_SENSOR_RETRY_MAX_S` (300), `APP_DEVICE_NAME` ("May lanh IR", luôn thêm " v<phiên bản>", tổng ≤ 32 byte – kiểm tra lúc build), `APP_VENDOR_NAME` ("Haxeko") |
 | Cảm biến cục bộ | `APP_LOCAL_SENSOR_NONE/SHT4X/SHT3X`, `..._SDA_GPIO` (8), `..._SCL_GPIO` (9), `..._PERIOD_S` (60) |
 | Thử nghiệm | `APP_TEST_SIMULATED_SENSOR` (**n**) – nguồn nhiệt độ giả lập, chỉ để thử trên bàn, hiển thị rõ “GIẢ LẬP” |
 
-**Phiên bản firmware** chỉ đặt một chỗ: `set(PROJECT_VER "1.5.0")` trong `CMakeLists.txt` gốc. Từ đó sinh
-ra phiên bản ứng dụng ESP-IDF, `SoftwareVersionString` Matter, `SoftwareVersion` = MAJOR·10000 + MINOR·100 +
-PATCH (10700) và hậu tố `v1.7.0` của mọi tên (macro `APP_FW_VERSION`, `components/app_state/include/app_version.h`,
-`main/matter_project_config.h`).
+**Model và phiên bản firmware** chỉ đặt một chỗ: `version.json` ở thư mục gốc (`product_name`, `slug`, `vid`,
+`pid`, `hw_version`, `hw_version_string`, `major`, `minor`, `build`). `CMakeLists.txt` gốc đọc file này: phiên bản
+= `MAJOR.MINOR.BUILD` (phiên bản ứng dụng ESP-IDF, `SoftwareVersionString` Matter, hậu tố `v1.8.1` của tên thiết bị,
+Bluetooth, Wi-Fi cấu hình), `SoftwareVersion` Matter = `BUILD`, ProductName = `product_name`. `python tools/build.py`
+tăng `build` thêm 1 rồi build và đóng gói; số build chỉ tăng. Basic Information: VendorName `Haxeko`
+(`APP_VENDOR_NAME`), ProductName = model, **SerialNumber = base MAC** (12 ký tự HEX viết hoa),
+HardwareVersion/String = bản mạch in (`components/matter_thermostat/device_info.cpp`,
+`CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER`).
 
 **Bluetooth** (`sdkconfig.defaults`): `CONFIG_BT_ENABLED`, `CONFIG_BT_NIMBLE_ENABLED`, `CONFIG_ENABLE_CHIPOBLE`
 = y; `CONFIG_USE_BLE_ONLY_FOR_COMMISSIONING` = **n** (bắt buộc, vì Fabric B luôn có trong bảng fabric);
@@ -1053,6 +1067,6 @@ components/
   web_config/            esp_http_server, API, kiểm soát truy cập, cập nhật firmware (/ota), giao diện offline (www/, nhúng gzip)
 test/host/               unit test gcc cho phần thuần
 test/web/                mock API + test trình duyệt cho giao diện
-tools/                   gen_paa_bundle.py, gzip_asset.py (chạy tự động khi build), package_firmware.py (đóng gói .bin
+tools/                   build.py (tăng số build, build, đóng gói), gen_paa_bundle.py, gzip_asset.py (chạy tự động khi build), package_firmware.py (đóng gói .bin
                          và bảng hàm), decode_backtrace.py (đổi địa chỉ của báo cáo sự cố thành tên hàm)
 ```

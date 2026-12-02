@@ -163,7 +163,11 @@ static void put_matter(wj_t *w)
     wj_bool(w, "ble", m.ble_commissioning);
     wj_bool(w, "ble_advertising", m.ble_advertising);
     wj_str(w, "ble_name", m.ble_name);
-    wj_str(w, "product_name", APP_DEVICE_FULL_NAME);
+    wj_str(w, "product_name", HX_PRODUCT_NAME);
+    wj_str(w, "device_name", APP_DEVICE_FULL_NAME);
+    wj_str(w, "vendor", CONFIG_APP_VENDOR_NAME);
+    wj_str(w, "serial", m.serial);
+    wj_str(w, "hw_version", HX_HW_VERSION_STRING);
     wj_str(w, "node_label", m.node_label);
     wj_obj_end(w);
 }

@@ -149,7 +149,8 @@ def matter():
             "window_open": STATE["window_open"], "endpoint": 1, "heat": False, "vendor_id": 0xFFF1,
             "product_id": 0x8000, "discriminator": 2345, "ble": True,
             "ble_advertising": STATE["window_open"], "ble_name": "AC-1A2B-v1.3.0",
-            "product_name": "May lanh IR v1.3.0", "node_label": "May lanh IR v1.3.0"}
+            "product_name": "AC IR Matter S3", "device_name": "May lanh IR v1.8.1", "vendor": "Haxeko",
+            "serial": "7CDFA1B2C3D4", "hw_version": "1.2", "node_label": "May lanh IR v1.8.1"}
 
 
 def pair_progress():
@@ -545,7 +546,7 @@ class Handler(BaseHTTPRequestHandler):
             # esp_image_header_t (24) + segment header (8) + esp_app_desc_t: magic, secure_version, reserved[2],
             # version[32], project_name[32]
             ok = body[0] == 0xE9 and body[32:36] == bytes.fromhex("3254cdab")
-            require(ok, 400, "Không phải file firmware ứng dụng: hãy chọn file ..._app_0x40000.bin (không phải file full)")
+            require(ok, 400, "Không phải file firmware ứng dụng: hãy chọn file ..._vX.Y.Z.bin (không phải file _factory)")
             project = body[80:112].split(b"\0")[0].decode()
             require(project == "ac_matter_ir", 400, "File không phải firmware của thiết bị này")
             STATE["ota"]["version"] = body[48:80].split(b"\0")[0].decode()

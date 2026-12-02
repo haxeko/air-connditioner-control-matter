@@ -4,17 +4,31 @@
 #   ESP-IDF                v6.0.2   (commit 7101770dc6db2667b3c477cc31365dd1acd6db4e)
 #   espressif/esp_matter   1.6.1    (component registry, esp-matter commit 067ccbd1a4)
 #   connectedhomeip        b1902b39ac6734913ce5f4d2abf153693a50264b (bundled in esp_matter 1.6.1)
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19)  # string(JSON) for version.json
 
-# Firmware version: the only place to change it. It is the ESP-IDF app version, the Matter
-# SoftwareVersionString, and the "vX.Y.Z" suffix of every name the device publishes
-# (Matter product/node/commissionable name, BLE name, configuration Wi-Fi SSID).
-set(PROJECT_VER "1.7.0")
-# Matter SoftwareVersion (uint32, must grow with every release): MAJOR*10000 + MINOR*100 + PATCH.
-if(NOT PROJECT_VER MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
-    message(FATAL_ERROR "PROJECT_VER must be MAJOR.MINOR.PATCH, got '${PROJECT_VER}'")
+# Model and firmware version come from version.json only (Haxeko convention). tools/build.py adds 1
+# to "build" for every successful build, so the version follows the build order:
+#   PROJECT_VER        = MAJOR.MINOR.BUILD  -> ESP-IDF app version, Matter SoftwareVersionString,
+#                                              "vX.Y.Z" suffix of the names the device publishes
+#                                              (NodeLabel, commissionable name, BLE name, SSID)
+#   PROJECT_VER_NUMBER = BUILD              -> Matter SoftwareVersion (only grows, also across
+#                                              MAJOR/MINOR changes)
+# A plain `idf.py build` uses the numbers as they are (no new build number).
+set(HX_VER_FILE "${CMAKE_CURRENT_LIST_DIR}/version.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${HX_VER_FILE}")
+file(READ "${HX_VER_FILE}" HX_JSON)
+string(JSON HX_MAJOR GET "${HX_JSON}" major)
+string(JSON HX_MINOR GET "${HX_JSON}" minor)
+string(JSON HX_BUILD GET "${HX_JSON}" build)
+string(JSON HX_PRODUCT GET "${HX_JSON}" product_name)
+string(JSON HX_HWVER GET "${HX_JSON}" hw_version)
+string(JSON HX_HWVER_STR GET "${HX_JSON}" hw_version_string)
+set(PROJECT_VER "${HX_MAJOR}.${HX_MINOR}.${HX_BUILD}")
+set(PROJECT_VER_NUMBER ${HX_BUILD})
+string(LENGTH "${HX_PRODUCT}" HX_PRODUCT_LEN)
+if(HX_PRODUCT_LEN GREATER 32 OR HX_PRODUCT_LEN EQUAL 0)
+    message(FATAL_ERROR "version.json product_name must be 1..32 bytes (Matter ProductName)")
 endif()
-math(EXPR PROJECT_VER_NUMBER "${CMAKE_MATCH_1} * 10000 + ${CMAKE_MATCH_2} * 100 + ${CMAKE_MATCH_3}")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
@@ -34,6 +48,10 @@ idf_build_set_property(COMPILE_OPTIONS "-Wno-format-nonliteral;-Wno-format-secur
 # CONFIG_APP_PROJECT_VER_FROM_CONFIG override so it always equals esp_app_get_description()->version.
 idf_build_get_property(app_fw_version PROJECT_VER)
 idf_build_set_property(COMPILE_DEFINITIONS "APP_FW_VERSION=\"${app_fw_version}\"" APPEND)
+# Model (Matter ProductName) and PCB revision, from version.json.
+idf_build_set_property(COMPILE_DEFINITIONS "HX_PRODUCT_NAME=\"${HX_PRODUCT}\"" APPEND)
+idf_build_set_property(COMPILE_DEFINITIONS "HX_HW_VERSION=${HX_HWVER}" APPEND)
+idf_build_set_property(COMPILE_DEFINITIONS "HX_HW_VERSION_STRING=\"${HX_HWVER_STR}\"" APPEND)
 
 # IPv4 strong host model (configuration portal only reachable from the SoftAP side), injected into
 # lwIP with the documented ESP-IDF mechanism for custom hooks (api-guides/lwip.rst "Customized lwIP Hooks").

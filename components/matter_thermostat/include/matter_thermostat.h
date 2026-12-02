@@ -67,6 +67,7 @@ typedef struct {
     bool ble_advertising;          /* CHIPoBLE advertising right now (commissioning window open) */
     char node_label[33];           /* Basic Information NodeLabel (may be renamed by a home app) */
     char ble_name[17];             /* BLE GAP device name */
+    char serial[13];               /* Matter SerialNumber = base MAC, 12 hex digits */
 } matter_status_t;
 
 typedef struct {

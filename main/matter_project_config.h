@@ -37,6 +37,11 @@
 #endif
 
 #define CHIP_DEVICE_CONFIG_DEVICE_VENDOR_NAME CONFIG_APP_VENDOR_NAME
-#define CHIP_DEVICE_CONFIG_DEVICE_PRODUCT_NAME CONFIG_APP_DEVICE_NAME " v" APP_FW_VERSION
+/* Model (version.json product_name, from the top-level CMakeLists.txt): what the home apps show as
+ * "Model"; the firmware version is the separate SoftwareVersionString. */
+#ifndef HX_PRODUCT_NAME
+#error "HX_PRODUCT_NAME must be defined by the top-level CMakeLists.txt"
+#endif
+#define CHIP_DEVICE_CONFIG_DEVICE_PRODUCT_NAME HX_PRODUCT_NAME
 #define CHIP_DEVICE_CONFIG_ENABLE_COMMISSIONABLE_DEVICE_NAME 1
 #define CHIP_DEVICE_CONFIG_DEVICE_NAME CONFIG_APP_DEVICE_NAME " v" APP_FW_VERSION

@@ -147,7 +147,8 @@
       <dl class="kv">
         <dt>Chế độ ghép (cửa sổ ghép)</dt><dd id="hm-window">-</dd>
         <dt>Bluetooth</dt><dd id="hm-ble">-</dd>
-        <dt>Tên thiết bị (Matter)</dt><dd id="hm-product">-</dd>
+        <dt>Hãng · Model</dt><dd id="hm-product">-</dd>
+        <dt>Serial (MAC)</dt><dd id="hm-serial">-</dd>
         <dt>Tên trong ứng dụng (NodeLabel)</dt><dd id="hm-nodelabel">-</dd>
         <dt>Số hệ sinh thái đã ghép</dt><dd id="hm-count">-</dd>
       </dl>
@@ -480,7 +481,7 @@
     <div class="card">
       <h2>Cập nhật firmware</h2>
       <dl class="kv" id="dg-ota"></dl>
-      <p class="note">Chọn file <b>ac_matter_ir_vX.Y.Z_app_0x40000.bin</b> (file app, không phải file full). Wi-Fi, mã ghép, hệ sinh thái, cảm biến, profile IR và cài đặt được giữ nguyên. Sau khi cập nhật, tên Wi-Fi cấu hình đổi theo phiên bản mới. Firmware mới chạy thử 60 giây: nếu thiết bị khởi động lại trong thời gian đó thì tự quay về bản cũ (cần bootloader từ v1.5.0: bo nạp lần đầu bằng bản cũ hơn thì nạp thêm file bootloader qua UART một lần).</p>
+      <p class="note">Chọn file <b>ACIRMatterS3_vX.Y.Z.bin</b> (file ứng dụng; không phải file <i>_factory</i>, <i>_bootloader</i>, <i>_partitions</i> hay <i>.ota</i>). Wi-Fi, mã ghép, hệ sinh thái, cảm biến, profile IR và cài đặt được giữ nguyên. Sau khi cập nhật, tên Wi-Fi cấu hình đổi theo phiên bản mới. Firmware mới chạy thử 60 giây: nếu thiết bị khởi động lại trong thời gian đó thì tự quay về bản cũ (cần bootloader từ v1.5.0: bo nạp lần đầu bằng bản cũ hơn thì nạp thêm file bootloader qua UART một lần).</p>
       <div class="row"><input id="ota-file" type="file" accept=".bin,application/octet-stream" aria-label="File firmware"></div>
       <div class="row"><button id="ota-start" class="btn primary" type="button">Tải lên và cập nhật</button></div>
       <div id="ota-msg" class="info" hidden></div>

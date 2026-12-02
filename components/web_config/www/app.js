@@ -351,7 +351,8 @@
     const m = j.matter;
     text('hm-window', m.window_open ? 'Đang bật (LED nháy xanh dương)' : 'Tắt (nhấn BOOT 2 lần để bật)');
     text('hm-ble', bleText(m));
-    text('hm-product', m.product_name || '-');
+    text('hm-product', [m.vendor, m.product_name].filter(Boolean).join(' · ') || '-');
+    text('hm-serial', m.serial || '-');
     text('hm-nodelabel', m.node_label || '(trống)');
     text('hm-count', m.home_fabrics);
     const sel = $('hm-minutes');
@@ -969,7 +970,8 @@
       ['NVS lệnh IR (mục dùng/tổng)', j.nvs_ir.used + ' / ' + j.nvs_ir.total],
     ]);
     kv('dg-matter', [
-      ['Tên thiết bị', m.product_name], ['NodeLabel', m.node_label || '(trống)'], ['Bluetooth', bleText(m)],
+      ['Hãng', m.vendor], ['Model', m.product_name], ['Serial (MAC)', m.serial], ['Phần cứng', m.hw_version],
+      ['Tên thiết bị', m.device_name], ['NodeLabel', m.node_label || '(trống)'], ['Bluetooth', bleText(m)],
       ['Hệ sinh thái nhà', m.home_fabrics], ['Endpoint thermostat', m.endpoint], ['Tính năng Sưởi', m.heat ? 'có' : 'không'],
       ['VID / PID', hex(m.vendor_id) + ' / ' + hex(m.product_id)], ['Discriminator', m.discriminator],
       ['Fabric B', fb.ready ? 'sẵn sàng (fabric index ' + fb.fabric_index + ')' : 'lỗi: ' + (fb.init_error || 'chưa khởi tạo')],
@@ -1042,7 +1044,9 @@
     if (uploading) return;
     const f = $('ota-file').files[0];
     if (!f) return otaMsg('Hãy chọn file firmware (.bin) trước.', true);
-    if (/_full_/.test(f.name)) return otaMsg('Đây là file full (chỉ nạp qua UART). Hãy chọn file ..._app_0x40000.bin.', true);
+    if (/_(full|factory|bootloader|partitions)[_.]/.test(f.name) || /\.ota$/i.test(f.name)) {
+      return otaMsg('File này chỉ nạp qua UART (hoặc là file OTA Matter). Hãy chọn file firmware ứng dụng, dạng ...._vX.Y.Z.bin.', true);
+    }
     if (otaMax && f.size > otaMax) return otaMsg('File lớn hơn khe cập nhật (' + fmtBytes(otaMax) + ').', true);
     if (!confirm('Cập nhật firmware bằng file ' + f.name + ' (' + fmtBytes(f.size) + ')?\nThiết bị sẽ khởi động lại sau khi ghi xong.')) return;
     uploading = true;

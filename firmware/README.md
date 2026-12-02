@@ -1,15 +1,31 @@
-# Firmware đã build sẵn – v1.7.0 (ESP32-S3, flash 16 MB)
+# Firmware đã build sẵn – v1.8.1 (ESP32-S3, flash 16 MB)
 
 Build với ESP-IDF v6.0.2 + esp_matter 1.6.1 + IRremoteESP8266 v2.9.0, cấu hình mặc định
-(`sdkconfig.defaults`), phiên bản 1.7.0.
+(`sdkconfig.defaults`), phiên bản 1.8.1 (build 1).
 
 | File | Dùng khi |
 |---|---|
-| `ac_matter_ir_v1.7.0_app_0x40000.bin` | **Nâng cấp**: giữ Wi-Fi, mã ghép, hệ sinh thái, cảm biến, profile IR. Bo đang chạy v1.5.0 trở lên: tải thẳng file này lên **trang web** của thiết bị. Bo v1.0.0 – v1.4.0: nạp qua UART (mục dưới) |
-| `ac_matter_ir_v1.7.0_full_0x0.bin` | Nạp lần đầu cho bo trắng (bootloader + bảng phân vùng + otadata + app). **Xóa** Wi-Fi, mã ghép, fabric, cảm biến |
-| `ac_matter_ir_v1.7.0_bootloader_0x0.bin` | Tùy chọn, một lần: thay bootloader cho bo được nạp lần đầu trước v1.5.0 để có tính năng *tự quay về firmware cũ khi bản cập nhật lỗi*. Không xóa dữ liệu |
-| `ac_matter_ir_v1.7.0_partitions_0xC000.bin` | Tùy chọn, một lần: bảng phân vùng có thêm `coredump` cho bo được nạp lần đầu trước v1.6.0, để thiết bị **lưu báo cáo sự cố**. Không xóa dữ liệu |
-| `ac_matter_ir_v1.7.0_symbols.txt.gz` | Không nạp vào bo: bảng địa chỉ hàm của bản build này, dùng với `tools/decode_backtrace.py` |
+| `ACIRMatterS3_v1.8.1.bin` | **Nâng cấp**: giữ Wi-Fi, mã ghép, hệ sinh thái, cảm biến, profile IR. Bo đang chạy v1.5.0 trở lên: tải thẳng file này lên **trang web** của thiết bị. Bo v1.0.0 – v1.4.0: nạp qua UART (mục dưới) |
+| `ACIRMatterS3_v1.8.1_factory.bin` | Nạp lần đầu cho bo trắng (bootloader + bảng phân vùng + otadata + app). **Xóa** Wi-Fi, mã ghép, fabric, cảm biến |
+| `ACIRMatterS3_v1.8.1.ota` | Ảnh OTA Matter (VID 0xFFF1 / PID 0x8000, SoftwareVersion = số build) cho bộ cấp OTA (chip-tool, Home Assistant). Không tải lên trang web |
+| `ACIRMatterS3_v1.8.1_bootloader.bin` | Tùy chọn, một lần: thay bootloader cho bo được nạp lần đầu trước v1.5.0 để có tính năng *tự quay về firmware cũ khi bản cập nhật lỗi*. Không xóa dữ liệu |
+| `ACIRMatterS3_v1.8.1_partitions.bin` | Tùy chọn, một lần: bảng phân vùng có thêm `coredump` cho bo được nạp lần đầu trước v1.6.0, để thiết bị **lưu báo cáo sự cố**. Không xóa dữ liệu |
+| `ACIRMatterS3_v1.8.1_symbols.txt.gz` | Không nạp vào bo: bảng địa chỉ hàm của bản build này, dùng với `tools/decode_backtrace.py` |
+
+## Có gì mới trong v1.8.1 – nhận dạng Haxeko, phiên bản theo số build
+
+- Thông tin thiết bị trong ứng dụng nhà (Apple Home → máy lạnh → Cài đặt): **Nhà sản xuất `Haxeko`**, **Model
+  `AC IR Matter S3`**, **Số sê-ri = địa chỉ MAC** của ESP32 (12 ký tự HEX, không dấu `:`), **Firmware `1.8.1`**,
+  phần cứng `1.2`. Trang web hiện cùng thông tin ở tab Nhà thông minh và Chẩn đoán.
+- **Phiên bản = MAJOR.MINOR.BUILD**: số build tăng 1 sau mỗi lần build thành công (`tools/build.py`), Matter
+  SoftwareVersion = số build. Model, VID/PID, bản phần cứng và các số phiên bản nằm trong `version.json`.
+- **Tên file** theo model và phiên bản: `ACIRMatterS3_v1.8.1.bin` (cập nhật qua web hoặc 0x40000), `…_factory.bin` (bo
+  trắng, 0x0), `.ota` (ảnh OTA Matter), `…_bootloader.bin`, `…_partitions.bin`, `…_symbols.txt.gz`.
+- Chức năng không đổi so với v1.7.0. Cập nhật qua web giữ nguyên ghép nối; Apple Home cập nhật thông tin thiết bị
+  sau khi thiết bị khởi động lại (có thể cần vài phút, hoặc mở lại ứng dụng).
+
+Lưu ý: Matter SoftwareVersion của v1.7.0 trở về trước là 10700…; từ v1.8.1 là số build (1, 2, …). Thiết bị không dùng
+cập nhật OTA của Matter nên việc đổi cách đánh số không ảnh hưởng gì; cập nhật qua trang web không so số phiên bản.
 
 ## Có gì mới trong v1.7.0 – đồng bộ với Apple Home
 
@@ -59,13 +75,13 @@ Không đổi: cách ghép, mã QR/mã số, profile IR, cài đặt, giao diệ
 
 ## Nâng cấp từ v1.5.0 / v1.6.0 (không cần dây)
 
-Tải `ac_matter_ir_v1.7.0_app_0x40000.bin` lên trang web như mục *Cập nhật qua web* bên dưới. Bo nạp lần đầu trước
+Tải `ACIRMatterS3_v1.8.1.bin` lên trang web như mục *Cập nhật qua web* bên dưới. Bo nạp lần đầu trước
 v1.6.0 chạy đủ mọi tính năng, riêng **báo cáo sự cố không được lưu** (bảng phân vùng cũ chưa có `coredump`); log
 khởi động có một dòng `No core dump partition found!`, bỏ qua được. Muốn có báo cáo sự cố: nạp thêm bảng phân vùng
 qua UART một lần (không mất dữ liệu):
 
 ```bat
-python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0xC000 ac_matter_ir_v1.7.0_partitions_0xC000.bin
+python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0xC000 ACIRMatterS3_v1.8.1_partitions.bin
 ```
 
 ## Nâng cấp từ v1.4.0 trở về trước (qua UART, lần cuối cần dây)
@@ -73,14 +89,14 @@ python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0xC000 ac_matter_
 Thay `COM5` bằng cổng của bo. Một lệnh, nạp bootloader mới, bảng phân vùng mới và app, dữ liệu giữ nguyên:
 
 ```bat
-python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 ac_matter_ir_v1.7.0_bootloader_0x0.bin 0xC000 ac_matter_ir_v1.7.0_partitions_0xC000.bin 0x40000 ac_matter_ir_v1.7.0_app_0x40000.bin
+python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 ACIRMatterS3_v1.8.1_bootloader.bin 0xC000 ACIRMatterS3_v1.8.1_partitions.bin 0x40000 ACIRMatterS3_v1.8.1.bin
 ```
 
 Chỉ muốn thay app (giữ bootloader và bảng phân vùng cũ: vẫn cập nhật qua web được, nhưng không tự quay về khi
 lỗi và không lưu báo cáo sự cố):
 
 ```bat
-python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x40000 ac_matter_ir_v1.7.0_app_0x40000.bin
+python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x40000 ACIRMatterS3_v1.8.1.bin
 ```
 
 Nếu thiết bị **đã từng cập nhật qua web**, firmware đang chạy có thể nằm ở khe thứ hai (`ota_1`, 0x440000) và file
@@ -94,7 +110,7 @@ python -m esptool --chip esp32s3 -p COM5 erase-region 0x30000 0x2000
 ## Cập nhật qua web (từ v1.5.0, không cần dây)
 
 1. Nhấn BOOT 3 lần → kết nối Wi-Fi `AC-Matter-XXXX-v…` (mật khẩu `69696969` nếu chưa đổi) → `http://192.168.4.1`.
-2. Tab **Chẩn đoán** → **Cập nhật firmware** → chọn file `ac_matter_ir_vX.Y.Z_app_0x40000.bin` → *Tải lên và cập nhật*.
+2. Tab **Chẩn đoán** → **Cập nhật firmware** → chọn file `ACIRMatterS3_vX.Y.Z.bin` → *Tải lên và cập nhật*.
 3. Chờ khoảng nửa phút, không ngắt điện. Thiết bị kiểm tra file rồi khởi động lại; Wi-Fi cấu hình mở lại với
    **tên mới theo phiên bản** (`…-vX.Y.Z`). Mọi dữ liệu được giữ.
 4. Firmware mới chạy thử 60 giây. Nếu thiết bị khởi động lại trong thời gian đó, bootloader v1.5.0 tự quay về
@@ -106,19 +122,20 @@ File `full`, file bootloader, firmware của dự án khác hoặc file hỏng �
 ## Nạp lần đầu (bo trắng)
 
 ```bat
-python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 ac_matter_ir_v1.7.0_full_0x0.bin
+python -m esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 ACIRMatterS3_v1.8.1_factory.bin
 ```
 
 File full được đệm `0xFF` qua vùng NVS (`0x10000`–`0x2FFFF`), nên nạp nó sẽ **xóa** Wi-Fi, mã ghép (tạo
 mã mới), Fabric B và cảm biến đã ghép; profile IR ở phân vùng `irstore` (`0x840000`) vẫn còn.
 
 SHA-256:
-- `36d15bf967426aee56553b15fa5144ac66a70f41f00c6cc963b9aa30752fa596`  ac_matter_ir_v1.7.0_full_0x0.bin
-- `0dc823012eef85416936009b60ecc0f08b73ab28f0ea30e5e5db5328586ff522`  ac_matter_ir_v1.7.0_app_0x40000.bin
-- `dd2bf5aa392a48ce12d2900462cbfaa9c43a18eb504ef12446f523259f9a8b22`  ac_matter_ir_v1.7.0_bootloader_0x0.bin
-- `f75816b7bf236a29f5043f316f4aa8cc736c658f091a4badf48896b4d0413259`  ac_matter_ir_v1.7.0_partitions_0xC000.bin
+- `4a26ca014a51e1e9ca2106d9e2e2f75f1ff7316f66bf43596f493904bbb20b44`  ACIRMatterS3_v1.8.1.bin
+- `75aa0e3a782a66c189cd3499b2ce77282a3be199553a1ede2a6ce4ab0bb76921`  ACIRMatterS3_v1.8.1_factory.bin
+- `44f8f331e8830daca4bcb551a29e17648579586fd598756bf0017a372a86d8cf`  ACIRMatterS3_v1.8.1.ota
+- `b807dd6ce0ee5e6b11c363d0e777730ef1dc67879e18c08a5c2c57b73016debf`  ACIRMatterS3_v1.8.1_bootloader.bin
+- `f75816b7bf236a29f5043f316f4aa8cc736c658f091a4badf48896b4d0413259`  ACIRMatterS3_v1.8.1_partitions.bin
 
-SHA-256 của file ELF của bản build này bắt đầu bằng `a326127fb` (dòng *Firmware lúc lỗi* trong báo cáo sự cố).
+SHA-256 của file ELF của bản build này bắt đầu bằng `7056ee9c4` (dòng *Firmware lúc lỗi* trong báo cáo sự cố).
 
 ## Khi thiết bị tự khởi động lại (từ v1.6.0)
 
@@ -137,7 +154,7 @@ python tools/decode_backtrace.py --elf-sha <ELF trong báo cáo> 0x4201a2c4 0x42
 ```
 
 Lệnh in tên hàm của từng địa chỉ và cảnh báo nếu báo cáo thuộc bản firmware khác với file
-`ac_matter_ir_v1.7.0_symbols.txt.gz`. Trên cổng serial: lệnh `diag` in cùng thông tin, `diag clear` xóa báo cáo.
+`ACIRMatterS3_v1.8.1_symbols.txt.gz`. Trên cổng serial: lệnh `diag` in cùng thông tin, `diag clear` xóa báo cáo.
 
 ## Nút BOOT
 
@@ -188,9 +205,10 @@ Không nhận ra, hoặc máy không phản hồi lệnh thử: dùng **Học l�
 
 | Ở đâu | Tên |
 |---|---|
-| Ứng dụng nhà (Matter ProductName, NodeLabel, DNS-SD) | `May lanh IR v1.7.0` (hãng: `DIY`) |
-| Bluetooth | `AC-XXXX-v1.7.0` |
-| Wi-Fi cấu hình | `AC-Matter-XXXX-v1.7.0`, mật khẩu `69696969` |
+| Ứng dụng nhà: tên thiết bị (NodeLabel, DNS-SD) | `May lanh IR v1.8.1` |
+| Ứng dụng nhà: Nhà sản xuất / Model / Số sê-ri | `Haxeko` / `AC IR Matter S3` / địa chỉ MAC (12 ký tự, ví dụ `7CDFA1B2C3D4`) |
+| Bluetooth | `AC-XXXX-v1.8.1` |
+| Wi-Fi cấu hình | `AC-Matter-XXXX-v1.8.1`, mật khẩu `69696969` |
 
 `XXXX` = 4 ký tự cuối địa chỉ MAC, giống nhau ở Bluetooth và Wi-Fi cấu hình.
 
@@ -204,7 +222,7 @@ Không nhận ra, hoặc máy không phản hồi lệnh thử: dùng **Học l�
 Mã QR / mã 11 số: trang "Nhà thông minh" của Wi-Fi cấu hình (BOOT 3 lần, `http://192.168.4.1`) hoặc lệnh
 `secrets` trên cổng serial. Mã số không đổi so với v1.0.0; QR có thêm cờ Bluetooth từ v1.1.0.
 
-Log khởi động phải có `device name: May lanh IR v1.7.0 (vendor DIY), firmware 1.7.0, BLE commissioning on`.
+Log khởi động phải có `device: May lanh IR v1.8.1, vendor Haxeko, model AC IR Matter S3, serial <MAC>, hardware 1.2, firmware 1.8.1 (SoftwareVersion 1), BLE commissioning on`.
 
 ## Quạt và đảo gió trong ứng dụng nhà
 
@@ -212,12 +230,15 @@ Thiết bị là **Room Air Conditioner** (kèm loại Thermostat) có cluster *
 là một tốc độ quạt, có chế độ Tự động và đảo gió. Tạo và khóa profile **trước khi thêm vào ứng dụng nhà**.
 Cách mỗi ứng dụng hiển thị quạt khác nhau; chưa thử trên thiết bị thật.
 
-## Tạo lại các file này
+## Tạo lại các file này (build có đánh số)
 
-Tên file luôn có hậu tố phiên bản (`v<PROJECT_VER>`). Sau `idf.py build`, trong ESP-IDF Terminal:
+Model, VID/PID, bản phần cứng và phiên bản nằm trong `version.json` ở thư mục gốc. Trong ESP-IDF Terminal:
 
 ```bat
-python tools/package_firmware.py
+python tools/build.py
 ```
 
-Script tạo năm file (full, app, bootloader, bảng phân vùng, symbols) theo phiên bản của bản build, xóa file của phiên bản cũ và in các dòng SHA-256 để dán vào đây.
+Script tăng `build` thêm 1 (phiên bản thành `MAJOR.MINOR.BUILD`, Matter SoftwareVersion = `build`), chạy `idf.py
+build`, rồi `tools/package_firmware.py` tạo các file `<Slug>_v<phiên bản>…` trong `firmware/`, xóa file của phiên
+bản cũ và in các dòng SHA-256. Build lỗi thì `version.json` trả về số cũ. Số build chỉ tăng, kể cả khi đổi MAJOR
+hay MINOR; commit `version.json` cùng mỗi bản phát hành. `idf.py build` trực tiếp (để thử) giữ nguyên số.

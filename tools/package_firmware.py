@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Package the prebuilt firmware with the version in the file names.
+"""Package a finished build into firmware/ with the model slug and the version in the file names.
 
-Run from the ESP-IDF terminal after `idf.py build`:
+Normally run by tools/build.py. On its own (after `idf.py build`, ESP-IDF terminal):
 
     python tools/package_firmware.py
 
-Creates in firmware/ (version = PROJECT_VER of the build, e.g. 1.6.0):
-    ac_matter_ir_v1.6.0_full_0x0.bin        merged image, flash at 0x0 (first flash, erases NVS)
-    ac_matter_ir_v1.6.0_app_0x40000.bin     application only: upload on the web page, or flash at
-                                            0x40000 (keeps NVS data)
-    ac_matter_ir_v1.6.0_bootloader_0x0.bin  bootloader only, flash at 0x0 (keeps NVS data): gives a board
-                                            first flashed before v1.5.0 the rollback of failed updates
-    ac_matter_ir_v1.6.0_partitions_0xC000.bin  partition table only, flash at 0xC000 (keeps NVS data): gives a
-                                            board first flashed before v1.6.0 the "coredump" partition
-    ac_matter_ir_v1.6.0_symbols.txt.gz      function addresses of this build, for
-                                            tools/decode_backtrace.py (crash report of the device)
+Creates in firmware/ (slug from version.json, version = PROJECT_VER of the build, e.g. 1.8.3):
+    ACIRMatterS3_v1.8.3.bin                 application: upload on the web page, or flash at 0x40000
+                                            (keeps Wi-Fi, pairing, profiles)
+    ACIRMatterS3_v1.8.3_factory.bin         merged image, flash at 0x0 (first flash, erases NVS)
+    ACIRMatterS3_v1.8.3.ota                 Matter OTA image (VID/PID from version.json, SoftwareVersion = build)
+    ACIRMatterS3_v1.8.3_bootloader.bin      bootloader only, flash at 0x0 (keeps NVS data)
+    ACIRMatterS3_v1.8.3_partitions.bin      partition table only, flash at 0xC000 (keeps NVS data)
+    ACIRMatterS3_v1.8.3_symbols.txt.gz      function addresses, for tools/decode_backtrace.py
 removes the files of other versions, and prints the SHA-256 lines for firmware/README.md.
 """
 import glob
@@ -29,6 +27,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "firmware")
+OLD_PREFIX = "ac_matter_ir_"   # names used up to v1.7.0
 
 
 def write_symbols(desc, out_path):
@@ -53,6 +52,15 @@ def write_symbols(desc, out_path):
     print(f"{len(lines) - 1} function symbols -> {os.path.basename(out_path)}")
 
 
+def find_ota_tool():
+    """ota_image_tool.py of the connectedhomeip copy that the build used."""
+    for base in (os.environ.get("ESP_MATTER_PATH", ""), os.path.join(ROOT, "managed_components", "espressif__esp_matter")):
+        p = os.path.join(base, "connectedhomeip", "connectedhomeip", "src", "app", "ota_image_tool.py")
+        if base and os.path.exists(p):
+            return p
+    return None
+
+
 def main() -> int:
     desc_path = os.path.join(BUILD, "project_description.json")
     if not os.path.exists(desc_path):
@@ -60,31 +68,50 @@ def main() -> int:
         return 1
     with open(desc_path, encoding="utf-8") as f:
         desc = json.load(f)
+    with open(os.path.join(ROOT, "version.json"), encoding="utf-8") as f:
+        ver = json.load(f)
     version = desc["project_version"]
-    name = desc["project_name"]
-    full = f"{name}_v{version}_full_0x0.bin"
-    app = f"{name}_v{version}_app_0x40000.bin"
-    boot = f"{name}_v{version}_bootloader_0x0.bin"
-    part = f"{name}_v{version}_partitions_0xC000.bin"
-
-    symbols = f"{name}_v{version}_symbols.txt.gz"
-
-    for old in glob.glob(os.path.join(OUT, f"{name}_*.bin")) + glob.glob(os.path.join(OUT, f"{name}_*_symbols.txt.gz")):
-        if os.path.basename(old) not in (full, app, boot, part, symbols):
+    expected = f'{ver["major"]}.{ver["minor"]}.{ver["build"]}'
+    if version != expected:
+        print(f"build/ is version {version} but version.json says {expected}: build again", file=sys.stderr)
+        return 1
+    base = f'{ver["slug"]}_v{version}'
+    files = {
+        "app": f"{base}.bin",
+        "factory": f"{base}_factory.bin",
+        "ota": f"{base}.ota",
+        "boot": f"{base}_bootloader.bin",
+        "part": f"{base}_partitions.bin",
+        "symbols": f"{base}_symbols.txt.gz",
+    }
+    os.makedirs(OUT, exist_ok=True)
+    keep = set(files.values())
+    for old in glob.glob(os.path.join(OUT, f'{ver["slug"]}_v*')) + glob.glob(os.path.join(OUT, OLD_PREFIX + "*")):
+        if os.path.basename(old) not in keep:
             os.remove(old)
 
+    name = desc["project_name"]
     subprocess.run([sys.executable, "-m", "esptool", "--chip", desc.get("target", "esp32s3"), "merge-bin",
-                    "-o", os.path.join(OUT, full), "@flash_args"], cwd=BUILD, check=True)
-    shutil.copyfile(os.path.join(BUILD, f"{name}.bin"), os.path.join(OUT, app))
-    shutil.copyfile(os.path.join(BUILD, "bootloader", "bootloader.bin"), os.path.join(OUT, boot))
-    shutil.copyfile(os.path.join(BUILD, "partition_table", "partition-table.bin"), os.path.join(OUT, part))
+                    "-o", os.path.join(OUT, files["factory"]), "@flash_args"], cwd=BUILD, check=True)
+    shutil.copyfile(os.path.join(BUILD, f"{name}.bin"), os.path.join(OUT, files["app"]))
+    shutil.copyfile(os.path.join(BUILD, "bootloader", "bootloader.bin"), os.path.join(OUT, files["boot"]))
+    shutil.copyfile(os.path.join(BUILD, "partition_table", "partition-table.bin"), os.path.join(OUT, files["part"]))
+    write_symbols(desc, os.path.join(OUT, files["symbols"]))
 
-    write_symbols(desc, os.path.join(OUT, symbols))
+    tool = find_ota_tool()
+    if tool is None:
+        print("ota_image_tool.py not found: no .ota file", file=sys.stderr)
+        del files["ota"]
+    else:
+        subprocess.run([sys.executable, tool, "create", "-v", ver["vid"], "-p", ver["pid"], "-vn", str(ver["build"]),
+                        "-vs", version, "-da", "sha256", os.path.join(BUILD, f"{name}.bin"),
+                        os.path.join(OUT, files["ota"])], check=True)
 
-    print(f"\nfirmware v{version}, SHA-256:")
-    for fn in (full, app, boot, part):
-        with open(os.path.join(OUT, fn), "rb") as f:
-            print(f"- `{hashlib.sha256(f.read()).hexdigest()}`  {fn}")
+    print(f"\nfirmware v{version} ({ver['product_name']}, SoftwareVersion {ver['build']}), SHA-256:")
+    for key in ("app", "factory", "ota", "boot", "part"):
+        if key in files:
+            with open(os.path.join(OUT, files[key]), "rb") as f:
+                print(f"- `{hashlib.sha256(f.read()).hexdigest()}`  {files[key]}")
     return 0
 
 

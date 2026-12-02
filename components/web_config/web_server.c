@@ -401,7 +401,7 @@ static esp_err_t static_handler(httpd_req_t *req)
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* Firmware update: POST /ota, body = application image (ac_matter_ir_vX.Y.Z_app_0x40000.bin)    */
+/* Firmware update: POST /ota, body = application image (ACIRMatterS3_vX.Y.Z.bin)      */
 /* ------------------------------------------------------------------------------------------ */
 
 #define OTA_CHUNK 4096
@@ -454,7 +454,7 @@ static const char *ota_check_image(const char *buf, char *version, size_t versio
     memcpy(&ih, buf, sizeof(ih));
     memcpy(&desc, buf + sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t), sizeof(desc));
     if (ih.magic != ESP_IMAGE_HEADER_MAGIC || desc.magic_word != ESP_APP_DESC_MAGIC_WORD) {
-        return "Không phải file firmware ứng dụng: hãy chọn file ..._app_0x40000.bin (không phải file full)";
+        return "Không phải file firmware ứng dụng: hãy chọn file ..._vX.Y.Z.bin (không phải file _factory)";
     }
     if (ih.chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID) {
         return "Firmware này không dành cho chip của thiết bị (ESP32-S3)";

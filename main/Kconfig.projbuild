@@ -263,7 +263,7 @@ menu "AC Matter IR controller"
 
         config APP_VENDOR_NAME
             string "Vendor name (Matter Basic Information VendorName)"
-            default "DIY"
+            default "Haxeko"
     endmenu
 
     menu "Local wired temperature sensor (optional fallback)"

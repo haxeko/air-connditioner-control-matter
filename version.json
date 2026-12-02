@@ -1,0 +1,11 @@
+{
+  "product_name": "AC IR Matter S3",
+  "slug": "ACIRMatterS3",
+  "vid": "0xFFF1",
+  "pid": "0x8000",
+  "hw_version": 12,
+  "hw_version_string": "1.2",
+  "major": 1,
+  "minor": 8,
+  "build": 1
+}

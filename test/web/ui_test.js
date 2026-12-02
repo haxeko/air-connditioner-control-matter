@@ -71,7 +71,8 @@ function fwImage(project, version) {
     await page.click('#hm-show');
     await page.waitForSelector('#hm-qr svg path');
     check((await txt('#hm-manual')) === '3497-011-2332', 'manual code formatted');
-    check((await txt('#hm-product')) === 'May lanh IR v1.3.0', 'Matter product name with version suffix');
+    check((await txt('#hm-product')) === 'Haxeko · AC IR Matter S3', 'vendor and model shown');
+    check((await txt('#hm-serial')) === '7CDFA1B2C3D4', 'serial number = MAC shown');
     check((await txt('#hm-ble')).startsWith('sẵn sàng'), 'BLE ready while the window is closed');
     await page.click('#hm-open');
     await page.waitForFunction(() => document.getElementById('hm-window').textContent.startsWith('Đang bật'));
@@ -181,6 +182,8 @@ function fwImage(project, version) {
     await page.waitForFunction(() => document.querySelectorAll('#dg-errors li').length === 1);
     check((await txt('#dg-fw')).includes('1.6.1'), 'esp_matter version shown');
     check((await txt('#dg-matter')).includes('5542'), 'commissioner UDP port shown');
+    check((await txt('#dg-matter')).includes('Haxeko') && (await txt('#dg-matter')).includes('7CDFA1B2C3D4'),
+          'vendor and serial (MAC) shown');
     check((await txt('#dg-ota')).includes('ota_1'), 'update slot shown');
     // crash report of an earlier restart and task stack margins
     check((await txt('#dg-crash')).includes('climate') && (await txt('#dg-crash')).includes('0x4201a2c1 0x4201b7f0'),
@@ -194,10 +197,10 @@ function fwImage(project, version) {
     // firmware update: refused files (nothing changes on the device)
     await page.click('#ota-start');
     check((await txt('#ota-msg')).startsWith('Hãy chọn file'), 'update without a file refused');
-    await page.setInputFiles('#ota-file', { name: 'ac_matter_ir_v9.9.9_full_0x0.bin', mimeType: 'application/octet-stream', buffer: fwImage('ac_matter_ir', '9.9.9') });
+    await page.setInputFiles('#ota-file', { name: 'ACIRMatterS3_v9.9.9_factory.bin', mimeType: 'application/octet-stream', buffer: fwImage('ac_matter_ir', '9.9.9') });
     await page.click('#ota-start');
-    check((await txt('#ota-msg')).startsWith('Đây là file full'), 'full image refused before uploading');
-    await page.setInputFiles('#ota-file', { name: 'other_app_0x40000.bin', mimeType: 'application/octet-stream', buffer: fwImage('other_project', '1.0.0') });
+    check((await txt('#ota-msg')).startsWith('File này chỉ nạp qua UART'), 'factory image refused before uploading');
+    await page.setInputFiles('#ota-file', { name: 'Other_v1.0.0.bin', mimeType: 'application/octet-stream', buffer: fwImage('other_project', '1.0.0') });
     await page.click('#ota-start');
     await page.waitForFunction(() => document.getElementById('ota-msg').textContent.includes('không phải firmware của thiết bị này'));
     check(await page.locator('#ota-start').isEnabled(), 'firmware of another project refused by the device, page usable again');
@@ -225,7 +228,7 @@ function fwImage(project, version) {
 
     await page.click('#tabs button[data-page=diag]');
     await page.waitForFunction(() => document.getElementById('dg-ota').textContent.includes('ota_1'));
-    await page.setInputFiles('#ota-file', { name: 'ac_matter_ir_v9.9.9_app_0x40000.bin', mimeType: 'application/octet-stream', buffer: fwImage('ac_matter_ir', '9.9.9') });
+    await page.setInputFiles('#ota-file', { name: 'ACIRMatterS3_v9.9.9.bin', mimeType: 'application/octet-stream', buffer: fwImage('ac_matter_ir', '9.9.9') });
     await page.click('#ota-start');
     await page.waitForFunction(() => document.getElementById('ota-msg').textContent.startsWith('Đã ghi firmware 9.9.9'), null, { timeout: 15000 });
     check((await txt('#ota-msg')).includes('v9.9.9'), 'firmware uploaded, new version and new Wi-Fi name announced');

@@ -21,6 +21,7 @@
 #include "app_state.h"
 #include "app_version.h"
 #include "device_identity.h"
+#include "device_info.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_timer.h"
@@ -35,8 +36,7 @@ using namespace esp_matter;
 using namespace chip::app::Clusters;
 
 /* CHIP strcpy()s these into 33-byte buffers (Basic Information strings, DNS-SD "DN"). */
-static_assert(sizeof(CHIP_DEVICE_CONFIG_DEVICE_PRODUCT_NAME) <= 33,
-              "CONFIG_APP_DEVICE_NAME + \" vX.Y.Z\" must not exceed 32 bytes (Matter ProductName)");
+static_assert(sizeof(CHIP_DEVICE_CONFIG_DEVICE_PRODUCT_NAME) <= 33, "version.json product_name exceeds 32 bytes");
 static_assert(sizeof(CHIP_DEVICE_CONFIG_DEVICE_NAME) <= 33, "commissionable device name (DN) exceeds 32 bytes");
 static_assert(sizeof(CHIP_DEVICE_CONFIG_DEVICE_VENDOR_NAME) <= 33, "CONFIG_APP_VENDOR_NAME exceeds 32 bytes");
 static_assert(sizeof(APP_DEVICE_FULL_NAME) <= sizeof(esp_matter::cluster::basic_information::config_t::node_label),
@@ -625,8 +625,11 @@ void SetBleName()
 /* CHIP thread, right after server init. */
 void InitAfterServer(intptr_t)
 {
-    ESP_LOGI(TAG, "device name: %s (vendor %s), firmware %s, BLE commissioning %s", APP_DEVICE_FULL_NAME,
-             CHIP_DEVICE_CONFIG_DEVICE_VENDOR_NAME, APP_FW_VERSION, CHIP_DEVICE_CONFIG_ENABLE_CHIPOBLE ? "on" : "off");
+    char serial[13] = "?";
+    app_identity::SerialFromMac(serial, sizeof(serial));
+    ESP_LOGI(TAG, "device: %s, vendor %s, model %s, serial %s, hardware %s, firmware %s (SoftwareVersion %u), BLE commissioning %s",
+             APP_DEVICE_FULL_NAME, CHIP_DEVICE_CONFIG_DEVICE_VENDOR_NAME, HX_PRODUCT_NAME, serial, HX_HW_VERSION_STRING,
+             APP_FW_VERSION, static_cast<unsigned>(CHIP_CONFIG_SOFTWARE_VERSION_NUMBER), CHIP_DEVICE_CONFIG_ENABLE_CHIPOBLE ? "on" : "off");
     SetBleName();
     RefreshNodeLabel();
     if (matter_commissioner_init_on_chip_thread(&sServerParams) != ESP_OK) {
@@ -968,6 +971,8 @@ extern "C" esp_err_t matter_thermostat_start(void)
         return err;
     }
     esp_matter::set_custom_commissionable_data_provider(&identity);
+    /* Vendor "Haxeko", model, serial = base MAC, PCB revision (device_info.h) */
+    esp_matter::set_custom_device_instance_info_provider(&app_identity::GetDeviceInfo());
     if (matter_commissioner_prepare() != ESP_OK) {
         ESP_LOGE(TAG, "Fabric B identity unavailable; the thermostat keeps working without sensor pairing");
     }
@@ -997,6 +1002,7 @@ extern "C" void matter_thermostat_get_status(matter_status_t * out)
     out->started = sStarted;
     out->endpoint_id = sEndpointId;
     out->heat_feature = sCaps.heat;
+    app_identity::SerialFromMac(out->serial, sizeof(out->serial));
     commissioner_info_t info;
     matter_commissioner_get_info(&info);
     out->commissioner_ready = info.ready;

@@ -61,6 +61,9 @@ CONFIG_CHIP_PROJECT_CONFIG="main/matter_project_config.h"
 CONFIG_CUSTOM_COMMISSIONABLE_DATA_PROVIDER=y
 # No fallback to the SDK's well-known test passcode/discriminator (20202021 / 3840) anywhere.
 CONFIG_ENABLE_TEST_SETUP_PARAMS=n
+# Basic Information: vendor "Haxeko", model from version.json, SerialNumber = base MAC
+# (components/matter_thermostat/device_info.cpp).
+CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER=y
 # Test DAC (uncertified product). Use esp-matter-mfg-tool + factory partition for real DACs.
 CONFIG_EXAMPLE_DAC_PROVIDER=y
 
