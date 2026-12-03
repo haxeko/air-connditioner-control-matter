@@ -327,7 +327,7 @@ Theo đúng mô hình “combined server/commissioner” của connectedhomeip
    namespace `ac_fabb`. Khóa và chứng thư được tạo/đọc **trước** `esp_matter::start()` trên tác vụ main
    (`matter_commissioner_prepare()`), nên lần khởi động đầu không ghi flash trên CHIP thread. Lần khởi động
    sau tìm lại đúng fabric (`FindFabric(rootPubKey, fabricId)`) và dùng lại `fabricIndex` – **không tạo
-   fabric mới sau mỗi lần reboot**. Fabric B có nhãn “ESP AC sensor link” và không được tính là “hệ sinh thái
+   fabric mới sau mỗi lần reboot**. Fabric B có nhãn “Temperature Sensor Link” (iPhone hiện là “Matter Test – Temperature Sensor Link” trong mục dịch vụ kết nối khác của thiết bị; không gỡ) và không được tính là “hệ sinh thái
    nhà” (cửa sổ ghép thermostat tự mở khi chưa có fabric nhà nào).
 5. Commissioning cảm biến: `PairDevice(..., DiscoveryType::kDiscoveryNetworkOnly)` (chỉ on-network:
    cảm biến đã ở trong mạng nhà; Bluetooth của ESP chỉ dùng ở vai trò thiết bị được ghép), xác thực thiết bị bằng **75 PAA production** nhúng sẵn (bản sao DCL trong connectedhomeip,

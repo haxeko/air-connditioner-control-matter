@@ -67,7 +67,10 @@ using namespace chip::Controller;
 namespace {
 
 constexpr char TAG[] = "commissioner";
-constexpr char kFabricLabel[] = "ESP AC sensor link";
+/* Fabric label of Fabric B (at most 32 bytes): shown by home apps in the list of "connected services"
+ * of this device, next to the vendor of its test VID ("Matter Test"). */
+constexpr char kFabricLabel[] = "Temperature Sensor Link";
+static_assert(sizeof(kFabricLabel) <= kFabricLabelMaxLengthInBytes + 1, "fabric label too long");
 constexpr uint32_t kPairingWatchdogMs = 240 * 1000;
 
 app_fabric_b::FabricBIssuer gIssuer;
@@ -710,8 +713,13 @@ CHIP_ERROR InitImpl(CommonCaseDeviceServerInitParams * sp)
     if (createdFabric || sp->groupDataProvider->GetIpkKeySet(fabricIndex, ipkSet) != CHIP_NO_ERROR) {
         ReturnErrorOnFailure(Credentials::SetSingleIpkEpochKey(sp->groupDataProvider, fabricIndex, gIssuer.GetIpk(), cfidSpan));
     }
-    if (createdFabric) {
-        LogErrorOnFailure(fabricTable.SetFabricLabel(fabricIndex, CharSpan::fromCharString(kFabricLabel)));
+    {
+        /* Also on an existing fabric: devices set up by an older firmware get the current label. */
+        const FabricInfo * info = fabricTable.FindFabricWithIndex(fabricIndex);
+        const CharSpan label = CharSpan::fromCharString(kFabricLabel);
+        if (createdFabric || info == nullptr || !info->GetFabricLabel().data_equal(label)) {
+            LogErrorOnFailure(fabricTable.SetFabricLabel(fabricIndex, label));
+        }
     }
     ReturnErrorOnFailure(fabricTable.AddFabricDelegate(&gFabricWatcher));
     gCommissioner.RegisterPairingDelegate(&gPairingDelegate);
